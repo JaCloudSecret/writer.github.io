@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier d'Écriture — Brouillons d'Articles</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface-2: #ece8df;
+      --text: #1c1b18;
+      --muted: #635f57;
+      --border: #d8d2c7;
+      --accent: #1e4d3b;
+      --accent-hover: #15382b;
+      --danger: #9e2a2b;
+      --paper: #fffdf9;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark {
+      --bg: #141517;
+      --surface: #1d1f23;
+      --surface-2: #26292e;
+      --text: #eceae4;
+      --muted: #9e9a90;
+      --border: #32363d;
+      --accent: #4aa382;
+      --accent-hover: #5bb896;
+      --danger: #e05a5b;
+      --paper: #191b1f;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    body.dark button.primary {
+      color: #0f1714;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr 1fr;
+      min-height: 0;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-top {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.85rem;
+    }
+
+    .article-list {
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .article-item {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: transparent;
+      text-align: left;
+    }
+
+    .article-item:hover {
+      background: var(--surface-2);
+    }
+
+    .article-item.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .article-item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .article-item-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .editor-pane {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-right: 1px solid var(--border);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+    }
+
+    .title-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .chapo-input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .format-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .body-editor {
+      flex: 1;
+      min-height: 240px;
+      width: 100%;
+      padding: 14px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      resize: vertical;
+    }
+
+    .notes-box {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: var(--surface);
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-pane {
+      padding: 22px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .paper {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px 36px;
+      box-shadow: var(--shadow);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .paper-kicker {
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .paper-title {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin: 0 0 12px;
+    }
+
+    .paper-chapo {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: var(--muted);
+      font-style: italic;
+      margin: 0 0 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .paper-byline {
+      font-family: system-ui, sans-serif;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .paper-body {
+      font-size: 1.05rem;
+      line-height: 1.75;
+    }
+
+    .paper-body h2 {
+      font-size: 1.35rem;
+      margin: 24px 0 10px;
+    }
+
+    .paper-body blockquote {
+      margin: 18px 0;
+      padding: 4px 16px;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .paper-body p {
+      margin: 0 0 14px;
+    }
+
+    @media (max-width: 1050px) {
+      .workspace {
+        grid-template-columns: 220px 1fr;
+      }
+      .preview-pane {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 720px) {
+      body { height: auto; }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .editor-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      header, .sidebar, .editor-pane, .no-print {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+      }
+      .preview-pane {
+        padding: 0;
+        background: #fff;
+      }
+      .paper {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Atelier d'Écriture</span>
+      <span class="badge">Usage privé · Sans publication</span>
+    </div>
+    <div class="toolbar">
+      <button class="primary" id="newBtn">+ Nouvel article</button>
+      <button id="exportMdBtn">Exporter .md</button>
+      <button id="exportJsonBtn">Sauvegarde .json</button>
+      <button id="importJsonBtn">Importer .json</button>
+      <input type="file" id="importFileInput" accept=".json" hidden />
+      <button id="printBtn">Imprimer / PDF</button>
+      <button id="themeBtn">Mode sombre</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <input type="search" id="searchInput" class="search-input" placeholder="Rechercher un brouillon..." />
+      </div>
+      <div class="article-list" id="articleList"></div>
+    </aside>
+
+    <main class="editor-pane">
+      <div class="meta-grid">
+        <div class="field">
+          <label for="rubriqueInput">Rubrique / Surtitre</label>
+          <input type="text" id="rubriqueInput" placeholder="Ex. Société, Culture..." />
+        </div>
+        <div class="field">
+          <label for="auteurInput">Signature / Auteur</label>
+          <input type="text" id="auteurInput" placeholder="Ton nom ou pseudo" />
+        </div>
+        <div class="field">
+          <label for="statutSelect">État du brouillon</label>
+          <select id="statutSelect">
+            <option value="Idée">Idée</option>
+            <option value="Brouillon">Brouillon</option>
+            <option value="En relecture">En relecture</option>
+            <option value="Prêt (privé)">Prêt (privé)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="titreInput">Titre de l'article</label>
+        <input type="text" id="titreInput" class="title-input" placeholder="Titre accrocheur..." />
+      </div>
+
+      <div class="field">
+        <label for="chapoInput">Chapeau (résumé en 2-3 phrases)</label>
+        <textarea id="chapoInput" class="chapo-input" placeholder="Présente l'essentiel de l'article sans tout dévoiler..."></textarea>
+      </div>
+
+      <div class="format-bar">
+        <button type="button" data-wrap="**|**">Gras</button>
+        <button type="button" data-wrap="*|*">Italique</button>
+        <button type="button" data-prefix="## ">Intertitre</button>
+        <button type="button" data-prefix="> ">Citation</button>
+        <button type="button" data-prefix="- ">Liste</button>
+      </div>
+
+      <div class="field" style="flex: 1; display: flex;">
+        <label for="corpsInput">Corps de l'article (Markdown léger)</label>
+        <textarea id="corpsInput" class="body-editor" placeholder="Écris ton article ici...&#10;&#10;## Premier intertitre&#10;Développe ton angle, tes faits, tes citations..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="notesInput">Notes perso / sources / pistes (non affichées dans l'aperçu)</label>
+        <textarea id="notesInput" class="notes-box" placeholder="Liens, chiffres à vérifier, angles alternatifs..."></textarea>
+      </div>
+
+      <div class="status-bar">
+        <div id="statsText">0 mot · ~0 min de lecture</div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="saveStatus">Enregistré localement</span>
+          <button class="danger" id="deleteBtn">Supprimer</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="preview-pane">
+      <article class="paper">
+        <div class="paper-kicker" id="prevRubrique">RUBRIQUE</div>
+        <h1 class="paper-title" id="prevTitre">Titre de l'article</h1>
+        <p class="paper-chapo" id="prevChapo">Le chapeau apparaîtra ici.</p>
+        <div class="paper-byline" id="prevByline">Par Auteur · Brouillon</div>
+        <div class="paper-body" id="prevCorps"></div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "journal_private_articles_v1";
+    const THEME_KEY = "journal_private_theme_v1";
+
+    let articles = [];
+    let currentId = null;
+
+    const els = {
+      articleList: document.getElementById("articleList"),
+      searchInput: document.getElementById("searchInput"),
+      rubriqueInput: document.getElementById("rubriqueInput"),
+      auteurInput: document.getElementById("auteurInput"),
+      statutSelect: document.getElementById("statutSelect"),
+      titreInput: document.getElementById("titreInput"),
+      chapoInput: document.getElementById("chapoInput"),
+      corpsInput: document.getElementById("corpsInput"),
+      notesInput: document.getElementById("notesInput"),
+      statsText: document.getElementById("statsText"),
+      saveStatus: document.getElementById("saveStatus"),
+      prevRubrique: document.getElementById("prevRubrique"),
+      prevTitre: document.getElementById("prevTitre"),
+      prevChapo: document.getElementById("prevChapo"),
+      prevByline: document.getElementById("prevByline"),
+      prevCorps: document.getElementById("prevCorps"),
+      newBtn: document.getElementById("newBtn"),
+      deleteBtn: document.getElementById("deleteBtn"),
+      exportMdBtn: document.getElementById("exportMdBtn"),
+      exportJsonBtn: document.getElementById("exportJsonBtn"),
+      importJsonBtn: document.getElementById("importJsonBtn"),
+      importFileInput: document.getElementById("importFileInput"),
+      printBtn: document.getElementById("printBtn"),
+      themeBtn: document.getElementById("themeBtn")
+    };
+
+    function createArticle(overrides = {}) {
+      return {
+        id: "art_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        rubrique: "Chronique",
+        auteur: "",
+        statut: "Brouillon",
+        titre: "",
+        chapo: "",
+        corps: "",
+        notes: "",
+        updatedAt: new Date().toISOString(),
+        ...overrides
+      };
+    }
+
+    function loadState() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        els.themeBtn.textContent = "Mode clair";
+      }
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        articles = raw ? JSON.parse(raw) : [];
+      } catch {
+        articles = [];
+      }
+
+      if (!Array.isArray(articles) || articles.length === 0) {
+        articles = [
+          createArticle({
+            rubrique: "Essai",
+            statut: "Brouillon",
+            titre: "Premier brouillon privé",
+            chapo: "Un espace calme pour poser tes idées, structurer un papier et tester le rythme avant toute relecture.",
+            corps: "## Pourquoi écrire sans publier ?\n\nParfois, le simple fait de savoir qu'un texte ne sera pas lu tout de suite libère le ton.\n\n> Tester une hypothèse, couper ce qui est inutile, laisser reposer deux jours.\n\n- Garde tes sources dans les notes en bas.\n- Utilise l'aperçu à droite pour juger de la fluidité.",
+            notes: "Vérifier les dates et chiffres avant de passer en relecture."
+          })
+        ];
+      }
+
+      currentId = articles[0].id;
+      renderList();
+      loadCurrentIntoEditor();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+      const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      els.saveStatus.textContent = `Sauvegardé à ${now}`;
+    }
+
+    function getCurrentArticle() {
+      return articles.find(a => a.id === currentId) || articles[0];
+    }
+
+    function loadCurrentIntoEditor() {
+      const art = getCurrentArticle();
+      if (!art) return;
+      currentId = art.id;
+      els.rubriqueInput.value = art.rubrique || "";
+      els.auteurInput.value = art.auteur || "";
+      els.statutSelect.value = art.statut || "Brouillon";
+      els.titreInput.value = art.titre || "";
+      els.chapoInput.value = art.chapo || "";
+      els.corpsInput.value = art.corps || "";
+      els.notesInput.value = art.notes || "";
+      updateStatsAndPreview();
+      renderList();
+    }
+
+    function syncEditorToArticle() {
+      const art = getCurrentArticle();
+      if (!art) return;
+      art.rubrique = els.rubriqueInput.value;
+      art.auteur = els.auteurInput.value;
+      art.statut = els.statutSelect.value;
+      art.titre = els.titreInput.value;
+      art.chapo = els.chapoInput.value;
+      art.corps = els.corpsInput.value;
+      art.notes = els.notesInput.value;
+      art.updatedAt = new Date().toISOString();
+      saveState();
+      updateStatsAndPreview();
+      renderList();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInline(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\*(.+?)\*/g, "<em>$1</em>");
+      return safe;
+    }
+
+    function renderMarkdownPreview(md) {
+      const lines = md.split("\n");
+      let html = "";
+      let inList = false;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trimEnd();
+
+        if (/^- /.test(line)) {
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          html += `<li>${formatInline(line.slice(2))}</li>`;
+          continue;
+        } else if (inList) {
+          html += "</ul>";
+          inList = false;
+        }
+
+        if (!line.trim()) continue;
+
+        if (line.startsWith("## ")) {
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+        } else if (line.startsWith("> ")) {
+          html += `<blockquote>${formatInline(line.slice(2))}</blockquote>`;
+        } else {
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+
+      if (inList) html += "</ul>";
+      return html || "<p style='color: var(--muted);'>Commence à écrire pour voir l'aperçu...</p>";
+    }
+
+    function updateStatsAndPreview() {
+      const titre = els.titreInput.value.trim();
+      const chapo = els.chapoInput.value.trim();
+      const corps = els.corpsInput.value.trim();
+      const rubrique = els.rubriqueInput.value.trim();
+      const auteur = els.auteurInput.value.trim();
+      const statut = els.statutSelect.value;
+
+      const fullText = [titre, chapo, corps].filter(Boolean).join(" ");
+      const words = fullText ? fullText.split(/\s+/).length : 0;
+      const readMin = Math.max(1, Math.ceil(words / 200));
+      els.statsText.textContent = `${words} ${words > 1 ? "mots" : "mot"} · ~${readMin} min de lecture`;
+
+      els.prevRubrique.textContent = (rubrique || "ARTICLE").toUpperCase();
+      els.prevTitre.textContent = titre || "Titre de l'article";
+      els.prevChapo.textContent = chapo || "Le chapeau résume l'article en quelques lignes.";
+      els.prevByline.textContent = `${auteur ? "Par " + auteur + " · " : ""}${statut}`;
+      els.prevCorps.innerHTML = renderMarkdownPreview(corps);
+    }
+
+    function renderList() {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const filtered = articles.filter(a => {
+        const hay = `${a.titre} ${a.rubrique} ${a.corps} ${a.notes}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      els.articleList.innerHTML = "";
+      filtered.forEach(art => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "article-item" + (art.id === currentId ? " active" : "");
+        const dateStr = new Date(art.updatedAt).toLocaleDateString("fr-FR", {
+          day: "2-digit",
+          month: "short"
+        });
+        btn.innerHTML = `
+          <div class="article-item-title">${escapeHtml(art.titre || "Sans titre")}</div>
+          <div class="article-item-meta">
+            <span>${escapeHtml(art.statut || "Brouillon")}</span>
+            <span>${dateStr}</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          currentId = art.id;
+          loadCurrentIntoEditor();
+        });
+        els.articleList.appendChild(btn);
+      });
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Événements d'édition
+    [
+      els.rubriqueInput, els.auteurInput, els.statutSelect,
+      els.titreInput, els.chapoInput, els.corpsInput, els.notesInput
+    ].forEach(input => {
+      input.addEventListener("input", syncEditorToArticle);
+      input.addEventListener("change", syncEditorToArticle);
+    });
+
+    els.searchInput.addEventListener("input", renderList);
+
+    // Formatage rapide
+    document.querySelectorAll("[data-wrap]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [left, right] = btn.dataset.wrap.split("|");
+        const ta = els.corpsInput;
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const selected = ta.value.slice(start, end);
+        ta.value = ta.value.slice(0, start) + left + selected + right + ta.value.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start + left.length, end + left.length);
+        syncEditorToArticle();
+      });
+    });
+
+    document.querySelectorAll("[data-prefix]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const prefix = btn.dataset.prefix;
+        const ta = els.corpsInput;
+        const start = ta.selectionStart;
+        const lineStart = ta.value.lastIndexOf("\n", start - 1) + 1;
+        ta.value = ta.value.slice(0, lineStart) + prefix + ta.value.slice(lineStart);
+        ta.focus();
+        syncEditorToArticle();
+      });
+    });
+
+    // Nouvel article & suppression
+    els.newBtn.addEventListener("click", () => {
+      const lastAuthor = getCurrentArticle()?.auteur || "";
+      const art = createArticle({ auteur: lastAuthor });
+      articles.unshift(art);
+      currentId = art.id;
+      saveState();
+      loadCurrentIntoEditor();
+      els.titreInput.focus();
+    });
+
+    els.deleteBtn.addEventListener("click", () => {
+      if (articles.length === 1) {
+        articles[0] = createArticle();
+        currentId = articles[0].id;
+      } else {
+        articles = articles.filter(a => a.id !== currentId);
+        currentId = articles[0].id;
+      }
+      saveState();
+      loadCurrentIntoEditor();
+    });
+
+    // Exports & Import
+    els.exportMdBtn.addEventListener("click", () => {
+      const art = getCurrentArticle();
+      const slug = (art.titre || "brouillon").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const md = [
+        art.rubrique ? `**Rubrique :** ${art.rubrique}` : "",
+        art.auteur ? `**Auteur :** ${art.auteur}` : "",
+        `**Statut :** ${art.statut}`,
+        "",
+        `# ${art.titre || "Sans titre"}`,
+        "",
+        art.chapo ? `*${art.chapo}*` : "",
+        "",
+        art.corps || "",
+        art.notes ? `\n---\n**Notes perso :**\n${art.notes}` : ""
+      ].filter(Boolean).join("\n");
+      downloadFile(`${slug || "brouillon"}.md`, md, "text/markdown;charset=utf-8");
+    });
+
+    els.exportJsonBtn.addEventListener("click", () => {
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      downloadFile(`sauvegarde-articles-${dateStamp}.json`, JSON.stringify(articles, null, 2), "application/json");
+    });
+
+    els.importJsonBtn.addEventListener("click", () => els.importFileInput.click());
+
+    els.importFileInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            articles = parsed;
+            currentId = articles[0].id;
+            saveState();
+            loadCurrentIntoEditor();
+          }
+        } catch {
+          alert("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    els.themeBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      els.themeBtn.textContent = isDark ? "Mode clair" : "Mode sombre";
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
